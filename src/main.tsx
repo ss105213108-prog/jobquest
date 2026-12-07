@@ -1,11 +1,16 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App'
-import { AuthGateway } from './components/auth/AuthGateway'
+import { getEntryMode } from './entryMode'
 import './styles.css'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AuthGateway><App /></AuthGateway>
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+async function renderEntry() {
+  const Entry = getEntryMode(window.location.pathname) === 'demo'
+    ? (await import('./demo/DemoApp')).DemoApp
+    : (await import('./AuthenticatedApp')).AuthenticatedApp
+
+  root.render(<StrictMode><Entry /></StrictMode>)
+}
+
+void renderEntry()
